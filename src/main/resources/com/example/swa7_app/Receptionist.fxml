@@ -8,6 +8,7 @@
 <?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.DatePicker?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.PasswordField?>
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
 <?import javafx.scene.control.TextField?>
@@ -80,7 +81,7 @@
                                           <Font name="Harlow Solid Italic" size="15.0" />
                                        </font>
                                     </Label>
-                                    <Label fx:id="username" alignment="CENTER" layoutX="14.0" layoutY="169.0" prefHeight="38.0" prefWidth="191.0" text="Receptionist" textFill="WHITE">
+                                    <Label fx:id="username" alignment="CENTER" layoutX="14.0" layoutY="169.0" onMouseClicked="#changePass" prefHeight="38.0" prefWidth="191.0" text="Receptionist" textFill="WHITE">
                                        <font>
                                           <Font name="Teko SemiBold" size="30.0" />
                                        </font>
@@ -92,11 +93,6 @@
                                        </graphic>
                                     </Button>
                                     <Button fx:id="guests_btn" layoutX="22.0" layoutY="379.0" mnemonicParsing="false" onAction="#switchForm" prefHeight="40.0" prefWidth="191.0" styleClass="nav-btn" stylesheets="@AdminDesign.css" text="Guests">
-                                       <graphic>
-                                          <FontAwesomeIcon fill="WHITE" glyphName="FILE" />
-                                       </graphic>
-                                    </Button>
-                                    <Button fx:id="services_btn" layoutX="24.0" layoutY="420.0" mnemonicParsing="false" onAction="#switchForm" prefHeight="40.0" prefWidth="171.0" styleClass="nav-btn" stylesheets="@AdminDesign.css" text="Services">
                                        <graphic>
                                           <FontAwesomeIcon fill="WHITE" glyphName="FILE" />
                                        </graphic>
@@ -128,6 +124,58 @@
                      <center>
                         <AnchorPane prefHeight="200.0" prefWidth="200.0" BorderPane.alignment="CENTER">
                            <children>
+                              <AnchorPane fx:id="changepassword_form" prefHeight="549.6" prefWidth="880.0" visible="false" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
+                                 <children>
+                                    <AnchorPane layoutX="209.0" layoutY="113.0" prefHeight="322.0" prefWidth="461.0" stylesheets="@AdminDesign.css">
+                                       <styleClass>
+                                          <String fx:value="white-bg" />
+                                          <String fx:value="shadow" />
+                                       </styleClass>
+                                       <children>
+                                          <VBox alignment="CENTER" layoutX="61.0" layoutY="64.0" prefHeight="194.0" prefWidth="340.0">
+                                             <children>
+                                                <HBox alignment="CENTER" prefHeight="100.0" prefWidth="318.0" spacing="10.0">
+                                                   <children>
+                                                      <Label alignment="CENTER" prefHeight="18.0" prefWidth="90.0" text="Old Password">
+                                                         <font>
+                                                            <Font name="System Bold" size="11.0" />
+                                                         </font>
+                                                      </Label>
+                                                      <PasswordField fx:id="Old_Pass_Label" prefHeight="27.0" prefWidth="175.0" styleClass="payinput" stylesheets="@AdminDesign.css" />
+                                                   </children>
+                                                </HBox>
+                                                <HBox alignment="CENTER" prefHeight="100.0" prefWidth="200.0" spacing="10.0">
+                                                   <children>
+                                                      <Label alignment="CENTER" prefHeight="18.0" prefWidth="94.0" text="New Password">
+                                                         <font>
+                                                            <Font name="System Bold" size="11.0" />
+                                                         </font>
+                                                      </Label>
+                                                      <PasswordField fx:id="New_Pass_Label" prefHeight="27.0" prefWidth="175.0" styleClass="payinput" stylesheets="@AdminDesign.css" />
+                                                   </children>
+                                                </HBox>
+                                                <HBox alignment="CENTER" prefHeight="100.0" prefWidth="200.0" spacing="10.0">
+                                                   <children>
+                                                      <Label alignment="CENTER" text="Confirm Password">
+                                                         <font>
+                                                            <Font name="System Bold" size="11.0" />
+                                                         </font>
+                                                      </Label>
+                                                      <PasswordField fx:id="confirm_Pass_Label" prefHeight="27.0" prefWidth="175.0" styleClass="payinput" stylesheets="@AdminDesign.css" />
+                                                   </children>
+                                                </HBox>
+                                             </children>
+                                          </VBox>
+                                          <Label layoutX="164.0" layoutY="14.0" text="Change Password">
+                                             <font>
+                                                <Font name="System Bold" size="16.0" />
+                                             </font>
+                                          </Label>
+                                          <Button fx:id="ChangePass_btn" layoutX="360.0" layoutY="263.0" mnemonicParsing="false" onAction="#ChangePassOnAction" prefHeight="39.0" prefWidth="80.0" styleClass="ChangePass-btn" stylesheets="@AdminDesign.css" text="Change" textFill="#05a40a" />
+                                       </children>
+                                    </AnchorPane>
+                                 </children>
+                              </AnchorPane>
                               <AnchorPane fx:id="checkin_form" layoutX="204.0" layoutY="145.0" prefHeight="549.6" prefWidth="880.0" style="-fx-background-color: #f3e7ea;" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
                                  <children>
                                     <AnchorPane layoutX="14.0" layoutY="9.0" prefHeight="468.0" prefWidth="410.0" stylesheets="@AdminDesign.css">
@@ -206,16 +254,16 @@
                                                 <Label text="Check-Out Date" GridPane.columnIndex="1" GridPane.halignment="LEFT" GridPane.rowIndex="2" />
                                              </children>
                                           </GridPane>
-                                          <HBox alignment="CENTER" layoutX="236.0" layoutY="237.0" prefHeight="58.0" prefWidth="178.0" spacing="20.0">
+                                          <HBox alignment="CENTER" layoutX="264.0" layoutY="233.0" prefHeight="58.0" prefWidth="155.0" spacing="10.0">
                                              <children>
                                                 <Button fx:id="Reset" mnemonicParsing="false" onAction="#resett" prefHeight="33.0" prefWidth="59.0" styleClass="delete-btn" stylesheets="@AdminDesign.css" text="Reset" />
                                                 <Button fx:id="confirm" mnemonicParsing="false" onAction="#confirmbtn" prefHeight="33.0" prefWidth="78.0" styleClass="add-btn" stylesheets="@AdminDesign.css" text="Comfirm" />
                                              </children>
                                           </HBox>
-                                          <GridPane hgap="10.0" layoutX="10.0" layoutY="216.0" prefHeight="62.0" prefWidth="228.0">
+                                          <GridPane hgap="10.0" layoutX="10.0" layoutY="216.0" prefHeight="62.0" prefWidth="255.0">
                                             <columnConstraints>
                                               <ColumnConstraints halignment="RIGHT" hgrow="SOMETIMES" maxWidth="129.5999755859375" minWidth="10.0" prefWidth="121.0" />
-                                              <ColumnConstraints hgrow="SOMETIMES" maxWidth="100.0" minWidth="10.0" prefWidth="72.0" />
+                                              <ColumnConstraints hgrow="SOMETIMES" maxWidth="150.0" minWidth="10.0" prefWidth="72.0" />
                                             </columnConstraints>
                                             <rowConstraints>
                                               <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
@@ -229,7 +277,7 @@
                                                    </font>
                                                 </Label>
                                                 <Label fx:id="totalDay1" text="00" GridPane.columnIndex="1" />
-                                                <Label fx:id="totalpayment1" prefHeight="25.0" prefWidth="94.0" text="00" GridPane.columnIndex="1" GridPane.rowIndex="1">
+                                                <Label fx:id="totalpayment1" prefHeight="26.0" prefWidth="114.0" text="00" GridPane.columnIndex="1" GridPane.rowIndex="1">
                                                    <font>
                                                       <Font name="System Bold" size="16.0" />
                                                    </font>
@@ -337,10 +385,10 @@
                                                 <Button fx:id="confirm1" mnemonicParsing="false" onAction="#confirmbtn" prefHeight="34.0" prefWidth="78.0" styleClass="update-btn" stylesheets="@AdminDesign.css" text="Comfirm" />
                                              </children>
                                           </HBox>
-                                          <GridPane hgap="10.0" layoutX="35.0" layoutY="327.0" prefHeight="62.0" prefWidth="219.0">
+                                          <GridPane hgap="10.0" layoutX="35.0" layoutY="327.0" prefHeight="62.0" prefWidth="329.0">
                                              <columnConstraints>
                                                 <ColumnConstraints halignment="RIGHT" hgrow="SOMETIMES" maxWidth="129.5999755859375" minWidth="10.0" prefWidth="126.39996337890625" />
-                                                <ColumnConstraints hgrow="SOMETIMES" maxWidth="100.0" minWidth="10.0" prefWidth="50.0" />
+                                                <ColumnConstraints hgrow="SOMETIMES" maxWidth="200.0" minWidth="10.0" prefWidth="50.0" />
                                              </columnConstraints>
                                              <rowConstraints>
                                                 <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
@@ -354,7 +402,7 @@
                                                    </font>
                                                 </Label>
                                                 <Label fx:id="totalDay" text="00" GridPane.columnIndex="1" />
-                                                <Label fx:id="totalpayment" prefHeight="25.0" prefWidth="82.0" text="00" GridPane.columnIndex="1" GridPane.rowIndex="1">
+                                                <Label fx:id="totalpayment" prefHeight="26.0" prefWidth="187.0" text="00" GridPane.columnIndex="1" GridPane.rowIndex="1">
                                                    <font>
                                                       <Font name="System Bold" size="16.0" />
                                                    </font>
@@ -409,7 +457,7 @@
                                                       <TableColumn fx:id="availableRooms_col_roomNumbr" prefWidth="124.79998779296875" text="Room #" />
                                                       <TableColumn fx:id="availableRooms_col_roomType" prefWidth="142.4000244140625" text="Room Type" />
                                                       <TableColumn fx:id="availableRooms_col_roomStatus" prefWidth="110.39996337890625" text="Status" />
-                                                      <TableColumn fx:id="availableRooms_col_roomPrice" prefWidth="164.00018310546875" text="Price ($)" />
+                                                      <TableColumn fx:id="availableRooms_col_roomPrice" prefWidth="164.00018310546875" text="Price (EGP)" />
                                                    </columns>
                                                 </TableView>
                                                 <TextField fx:id="availableRooms_search" layoutX="14.0" layoutY="14.0" onMouseClicked="#availableRoomsSearch" prefHeight="26.0" prefWidth="206.0" promptText="Search" styleClass="search" stylesheets="@AdminDesign.css">

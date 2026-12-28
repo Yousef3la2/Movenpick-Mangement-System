@@ -170,7 +170,6 @@ public class AdminController implements Initializable {
 
     private Connection connect;
     private PreparedStatement prepare;
-    private Statement statement;
     private ResultSet result;
 
                         //------------------------- change passwords -------------------------//
@@ -197,7 +196,7 @@ public class AdminController implements Initializable {
                 while (result.next()) {
                     oldpasswordSQL = result.getString("password");
                 }
-                if (oldpasswordSQL.equals(Old_Pass_Label.getText())) {
+                if (Passwords.matches(Old_Pass_Label.getText(), oldpasswordSQL)) {
                     Old_Pass_Label.setStyle("-fx-background-radius: 15px");
                     Old_Pass_Label.setStyle("-fx-border-color: #05a40a");
                     if (New_Pass_Label.getText().equals(confirm_Pass_Label.getText())) {
@@ -208,8 +207,10 @@ public class AdminController implements Initializable {
                         Optional<ButtonType> option = alert.showAndWait();
 
                         if (option.get().equals(ButtonType.OK)) {
-                            String changePass = "UPDATE user_account SET password = '" + New_Pass_Label.getText() + "' WHERE account_id = 1 ";
+                            String changePass = "UPDATE user_account SET password = ? WHERE account_id = ?";
                             prepare = connect.prepareStatement(changePass);
+                            prepare.setString(1, Passwords.hash(New_Pass_Label.getText()));
+                            prepare.setInt(2, 1);
                             prepare.executeUpdate();
                             Old_Pass_Label.setText(null);
                             New_Pass_Label.setText(null);
@@ -358,8 +359,9 @@ availableRooms_search.textProperty().addListener((Observable,oldValue,newValue )
             alert.showAndWait();
             }else{
 
-                String check = "SELECT roomNumber FROM rooms WHERE roomNumber = '"+roomNumber+"'";
+                String check = "SELECT roomNumber FROM rooms WHERE roomNumber = ?";
                 prepare=connect.prepareStatement(check);
+                prepare.setString(1, roomNumber);
                 result=prepare.executeQuery();
 
                 if(result.next()){
@@ -398,15 +400,16 @@ availableRooms_search.textProperty().addListener((Observable,oldValue,newValue )
         String status1 = (String) availableRooms_roomStatus.getSelectionModel().getSelectedItem();
         String price1 = availableRooms_roomPrice.getText();
         String roomNum = availableRooms_roomNumber.getText();
-        String check = "SELECT roomNumber FROM rooms WHERE roomNumber = '" + roomNum + "'";
+        String check = "SELECT roomNumber FROM rooms WHERE roomNumber = ?";
 
         prepare = connect.prepareStatement(check);
+        prepare.setString(1, roomNum);
         result = prepare.executeQuery();
 
         Alert alert;
         if (result.next()) {
 
-            String sql = "UPDATE rooms SET type = '" + type1 + "', status = '" + status1 + "',price ='" + price1 + "'WHERE roomNumber ='" + roomNum + "'";
+            String sql = "UPDATE rooms SET type = ?, status = ?, price = ? WHERE roomNumber = ?";
             connect = DatabaseConnection.getConnection();
             try {
 
@@ -420,6 +423,10 @@ availableRooms_search.textProperty().addListener((Observable,oldValue,newValue )
 
                 } else {
                     prepare = connect.prepareStatement(sql);
+                    prepare.setString(1, type1);
+                    prepare.setString(2, status1);
+                    prepare.setString(3, price1);
+                    prepare.setString(4, roomNum);
                     prepare.executeUpdate();
 
                     alert = new Alert(Alert.AlertType.INFORMATION);
@@ -452,14 +459,15 @@ availableRooms_search.textProperty().addListener((Observable,oldValue,newValue )
         String status1 = (String) availableRooms_roomStatus.getSelectionModel().getSelectedItem();
         String price1 = availableRooms_roomPrice.getText();
         String roomNum = availableRooms_roomNumber.getText();
-        String check = "SELECT roomNumber FROM rooms WHERE roomNumber = '" + roomNum + "'";
+        String check = "SELECT roomNumber FROM rooms WHERE roomNumber = ?";
 
         prepare = connect.prepareStatement(check);
+        prepare.setString(1, roomNum);
         result = prepare.executeQuery();
 
         Alert alert;
         if (result.next()) {
-            String deleteData = "DELETE FROM rooms WHERE roomNumber = '" + roomNum + "'";
+            String deleteData = "DELETE FROM rooms WHERE roomNumber = ?";
             connect = DatabaseConnection.getConnection();
             try {
 
@@ -473,8 +481,9 @@ availableRooms_search.textProperty().addListener((Observable,oldValue,newValue )
                 if (option.get().equals(ButtonType.OK)) {
 
 
-                    statement = connect.createStatement();
-                    statement.executeUpdate(deleteData);
+                    prepare = connect.prepareStatement(deleteData);
+                    prepare.setString(1, roomNum);
+                    prepare.executeUpdate();
                     alert = new Alert(Alert.AlertType.INFORMATION);
                     alert.setTitle("information Message");
                     alert.setHeaderText(null);
@@ -677,7 +686,7 @@ availableRooms_roomType.setItems(list);
             availableemployeesSelectionData();
             String e_username = roomD.getUsername();
             //System.out.println(e_username);
-            String deleteData = "DELETE FROM user_account WHERE username = '" + e_username + "'";
+            String deleteData = "DELETE FROM user_account WHERE username = ?";
             connect = DatabaseConnection.getConnection();
             Alert alert;
             try {
@@ -692,8 +701,9 @@ availableRooms_roomType.setItems(list);
                 if (option.get().equals(ButtonType.OK)) {
 
 
-                    statement = connect.createStatement();
-                    statement.executeUpdate(deleteData);
+                    prepare = connect.prepareStatement(deleteData);
+                    prepare.setString(1, e_username);
+                    prepare.executeUpdate();
                     alert = new Alert(Alert.AlertType.INFORMATION);
                     alert.setTitle("information Message");
                     alert.setHeaderText(null);
@@ -796,12 +806,13 @@ private int count =0;
    public void dashboard() {
        Date date = new Date();
        java.sql.Date sqldate = new java.sql.Date(date.getTime());
-       String sql = "SELECT COUNT(id) FROM payment WHERE datee = '" + sqldate + "'";
+       String sql = "SELECT COUNT(id) FROM payment WHERE datee = ?";
        connect = DatabaseConnection.getConnection();
      count =0 ;
        try {
 
            prepare = connect.prepareStatement(sql);
+            prepare.setDate(1, sqldate);
            result = prepare.executeQuery();
 
            while (result.next()) {
@@ -824,12 +835,13 @@ private int count =0;
     public void dashboardincometoday() {
         Date date = new Date();
         java.sql.Date sqldate = new java.sql.Date(date.getTime());
-        String sql = "SELECT SUM(currentpayment) FROM payment WHERE datee = '" + sqldate + "'";
+        String sql = "SELECT SUM(currentpayment) FROM payment WHERE datee = ?";
         connect = DatabaseConnection.getConnection();
         sumtoday=0;
         try {
 
             prepare = connect.prepareStatement(sql);
+            prepare.setDate(1, sqldate);
             result = prepare.executeQuery();
             while (result.next()) {
                 sumtoday=result.getDouble("SUM(currentpayment)");
@@ -911,7 +923,7 @@ private int count =0;
 
             if(option.get().equals(ButtonType.OK)){
 
-                Parent root = FXMLLoader.load(this.getClass().getResource("Login.fxml"));
+                Parent root = FXMLLoader.load(this.getClass().getResource("login.fxml"));
                 Stage stage=new Stage();
                 Scene scene = new Scene(root);
                 Image image = new Image("file:icon.png");
