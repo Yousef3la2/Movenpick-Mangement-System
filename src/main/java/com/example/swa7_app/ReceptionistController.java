@@ -222,17 +222,18 @@ public class ReceptionistController  implements Initializable {
             alert.showAndWait();
         }else {
 
-            String sql = "SELECT password FROM user_account WHERE account_id = " + receptionistID;
+            String sql = "SELECT password FROM user_account WHERE account_id = ?";
 
             connect = DatabaseConnection.getConnection();
             try {
                 prepare = connect.prepareStatement(sql);
+                prepare.setInt(1, receptionistID);
                 result = prepare.executeQuery();
                 String oldpasswordSQL = null;
                 while (result.next()) {
                     oldpasswordSQL = result.getString("password");
                 }
-                if (oldpasswordSQL.equals(Old_Pass_Label.getText())) {
+                if (Passwords.matches(Old_Pass_Label.getText(), oldpasswordSQL)) {
                     Old_Pass_Label.setStyle("-fx-background-radius: 15px");
                     Old_Pass_Label.setStyle("-fx-border-color: #05a40a");
                     if (New_Pass_Label.getText().equals(confirm_Pass_Label.getText())) {
@@ -243,8 +244,10 @@ public class ReceptionistController  implements Initializable {
                         Optional<ButtonType> option = alert.showAndWait();
 
                         if (option.get().equals(ButtonType.OK)) {
-                            String changePass = "UPDATE user_account SET password = '" + New_Pass_Label.getText() + "' WHERE account_id = " + receptionistID;
+                            String changePass = "UPDATE user_account SET password = ? WHERE account_id = ?";
                             prepare = connect.prepareStatement(changePass);
+                            prepare.setString(1, Passwords.hash(New_Pass_Label.getText()));
+                            prepare.setInt(2, receptionistID);
                             prepare.executeUpdate();
                             Old_Pass_Label.setText(null);
                             New_Pass_Label.setText(null);
@@ -331,7 +334,7 @@ public class ReceptionistController  implements Initializable {
 
             if(option.get().equals(ButtonType.OK)){
 
-                Parent root = FXMLLoader.load(this.getClass().getResource("Login.fxml"));
+                Parent root = FXMLLoader.load(this.getClass().getResource("login.fxml"));
                 Stage stage=new Stage();
                 Scene scene = new Scene(root);
                 Image image = new Image("file:icon.png");
@@ -990,7 +993,7 @@ public void totalDays() {
             selectItems = (String)roomnumber1.getSelectionModel().getSelectedItem();
         }
 
-        String sql ="SELECT price FROM rooms WHERE roomNumber = '"+selectItems+"'";
+        String sql ="SELECT price FROM rooms WHERE roomNumber = ?";
 
 
     double pricedata =0;
@@ -1000,6 +1003,7 @@ public void totalDays() {
 
         try {
             prepare = connect.prepareStatement(sql);
+            prepare.setString(1, selectItems);
             result = prepare.executeQuery();
 
             if (result.next()){

@@ -12,7 +12,6 @@ import java.io.IOException;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
-import java.sql.Statement;
 
 
 public class RegisterController {
@@ -115,6 +114,7 @@ public class RegisterController {
             fail.setHeaderText("failure");
             fail.setContentText("Username exists in the database");
             fail.showAndWait();
+            checkAll -=1;
 
         }
 
@@ -255,15 +255,19 @@ public class RegisterController {
         String phonenumber = PhoneNumberInput.getText();
 
 
-        String insertFields = "INSERT INTO user_account (firstname,lastname,phonenumber,gender,nationality,username,emailaddress,password) VALUES ('";
-        String insertValues = firstname + "','" +lastname + "','" + phonenumber + "','" + gender + "','" + nationality + "','" + username + "','" + emailaddress + "','" + password  + "')";
-        String insertToRegister = insertFields + insertValues ;
-
-        System.out.println(insertToRegister);
+        String insertToRegister = "INSERT INTO user_account (firstname,lastname,phonenumber,gender,nationality,username,emailaddress,password) VALUES (?,?,?,?,?,?,?,?)";
 
         try{
-            Statement statement = connection.createStatement();
-            statement.executeUpdate(insertToRegister);
+            PreparedStatement statement = connection.prepareStatement(insertToRegister);
+            statement.setString(1, firstname);
+            statement.setString(2, lastname);
+            statement.setString(3, phonenumber);
+            statement.setString(4, gender);
+            statement.setString(5, nationality);
+            statement.setString(6, username);
+            statement.setString(7, emailaddress);
+            statement.setString(8, Passwords.hash(password));
+            statement.executeUpdate();
             comfirmSignUpMessage();
         }catch(Exception e){
             e.printStackTrace();

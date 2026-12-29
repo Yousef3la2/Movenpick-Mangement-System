@@ -20,7 +20,7 @@ import java.io.File;
 import java.net.URL;
 import java.sql.Connection;
 import java.sql.ResultSet;
-import java.sql.Statement;
+import java.sql.PreparedStatement;
 import java.util.ResourceBundle;
 
 public class LoginController implements Initializable {
@@ -72,23 +72,20 @@ public class LoginController implements Initializable {
     public void validateLogin(){
         Connection connectDB = DatabaseConnection.getConnection();
 
-        String verifyLogin = "SELECT count(1) FROM user_account WHERE username = '" + usernameTextField.getText() + "' and password = '" + enterPasswordField.getText() +"';";
+        String findUser = "SELECT account_id,firstname,lastname,password FROM user_account WHERE username = ?";
 
         try{
 
-            Statement statement = connectDB.createStatement();
-            ResultSet queryResult = statement.executeQuery(verifyLogin);
+            PreparedStatement statement = connectDB.prepareStatement(findUser);
+            statement.setString(1, usernameTextField.getText());
+            ResultSet queryResult = statement.executeQuery();
 
-            while(queryResult.next()){
-                if(queryResult.getInt(1) == 1){
+                if(queryResult.next() && Passwords.matches(enterPasswordField.getText(), queryResult.getString("password"))){
                     loginMessageLabel.setText("Congratulations!");
                     loginMessageLabel.setAlignment(Pos.CENTER);
 
-                    String checkAdmin = "SELECT account_id,firstname,lastname FROM user_account WHERE username = '" + usernameTextField.getText() + "' and password = '" + enterPasswordField.getText() +"';";
-                    queryResult = statement.executeQuery(checkAdmin);
                     FXMLLoader loader ;
                     Parent root ;
-                    while(queryResult.next()) {
                         if (queryResult.getInt(1) == 1) {
                             loader = new FXMLLoader(getClass().getResource("Admin.fxml"));//to connect to the admin #start
                             root = loader.load();
@@ -111,13 +108,11 @@ public class LoginController implements Initializable {
                         sstage.initStyle(StageStyle.UNDECORATED);
                         sstage.show();
                         loginButton.getScene().getWindow().hide(); // #end
-                    }
 
                 }else{
                     loginMessageLabel.setText("Invalid login. Please try again.");
                     loginMessageLabel.setAlignment(Pos.CENTER);
                 }
-            }
 
         }catch(Exception e){
             e.printStackTrace();
